@@ -21,6 +21,8 @@ import {
   Globe,
   Warehouse as WarehouseIcon,
   History,
+  CreditCard,
+  Copy,
 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/card';
 import { Button } from '../components/ui/button';
@@ -147,6 +149,17 @@ export const DispatcherDashboard: React.FC = () => {
   const [cancelReason, setCancelReason] = useState<string>('');
   const [cancelError, setCancelError] = useState<string | null>(null);
   const [isSubmittingCancel, setIsSubmittingCancel] = useState<boolean>(false);
+  const [copiedCard, setCopiedCard] = useState<boolean>(false);
+
+  const copyCardNumber = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedCard(true);
+      setTimeout(() => setCopiedCard(false), 2000);
+    } catch {
+      // Fallback
+    }
+  };
 
   const now = useNow();
   const slotSearchRequestRef = useRef<AbortController | null>(null);
@@ -1109,6 +1122,39 @@ export const DispatcherDashboard: React.FC = () => {
             </div>
           </div>
 
+          {/* Helper banner when there are pending payment bookings */}
+          {bookings.some((b) => b.status === 'PENDING_PAYMENT') && (
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 p-3 bg-amber-50/80 border border-amber-200 rounded-md text-xs text-amber-900">
+              <div className="flex items-center space-x-2">
+                <CreditCard className="w-4 h-4 text-amber-700 shrink-0" />
+                <span>
+                  <strong>Stripe Demo Payment:</strong> Card{' '}
+                  <code className="font-mono bg-white px-1 py-0.5 rounded border border-amber-300 font-bold">
+                    4242 4242 4242 4242
+                  </code>{' '}
+                  • Expiry: future date • CVC: any 3 digits
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => copyCardNumber('4242424242424242')}
+                className="shrink-0 text-[11px] font-medium text-amber-900 hover:text-amber-950 bg-amber-100/80 hover:bg-amber-100 px-2 py-0.5 rounded transition-colors flex items-center space-x-1"
+              >
+                {copiedCard ? (
+                  <>
+                    <Check className="w-3 h-3 text-emerald-600" />
+                    <span className="text-emerald-700 font-bold">Copied!</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3 h-3" />
+                    <span>Copy Card Number</span>
+                  </>
+                )}
+              </button>
+            </div>
+          )}
+
           {/* Bookings List / Table */}
           {isLoadingBookings ? (
             <div className="py-12 flex flex-col items-center justify-center space-y-2 text-gray-500">
@@ -1604,9 +1650,51 @@ export const DispatcherDashboard: React.FC = () => {
                   )}
               </div>
 
+              <div className="rounded-md border border-amber-200 bg-amber-50/80 p-3 text-xs text-amber-900 space-y-1.5">
+                <div className="flex items-center justify-between font-semibold text-amber-900">
+                  <span className="flex items-center space-x-1.5">
+                    <CreditCard className="w-4 h-4 text-amber-700" />
+                    <span>Stripe Demo Card Details</span>
+                  </span>
+                  <span className="text-[10px] font-mono bg-amber-100 px-1.5 py-0.5 rounded border border-amber-300">
+                    Test Mode
+                  </span>
+                </div>
+                <p className="text-[11px] text-amber-800 leading-snug">
+                  You will be redirected to Stripe&apos;s checkout page to complete the payment. Use the demo card below:
+                </p>
+                <div className="flex items-center justify-between bg-white/90 border border-amber-200 rounded px-2.5 py-1.5 mt-1 font-mono">
+                  <div>
+                    <span className="text-[10px] uppercase text-gray-400 block leading-tight font-sans">Card Number</span>
+                    <span className="font-bold text-gray-900 tracking-wider">4242 4242 4242 4242</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => copyCardNumber('4242424242424242')}
+                    className="flex items-center space-x-1 text-[11px] font-sans font-medium text-amber-800 hover:text-amber-950 bg-amber-100/70 hover:bg-amber-100 px-2 py-1 rounded transition-colors"
+                    title="Copy card number"
+                  >
+                    {copiedCard ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-600" />
+                        <span className="text-emerald-700">Copied!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        <span>Copy</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+                <div className="flex items-center justify-between text-[11px] text-amber-800 pt-0.5">
+                  <span>Expiry: <strong className="font-mono">Any future date (e.g. 12/28)</strong></span>
+                  <span>CVC: <strong className="font-mono">Any 3 digits (e.g. 123)</strong></span>
+                </div>
+              </div>
+
               <p className="text-[11px] text-gray-500 leading-relaxed">
-                You will be redirected to Stripe&apos;s secure checkout. The slot is held for a
-                short time and confirmed only after payment succeeds.
+                The slot is held for a short time and confirmed automatically once Stripe confirms the payment.
               </p>
 
               {bookingModalError && (

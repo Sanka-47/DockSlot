@@ -14,6 +14,9 @@ import {
   KeyRound,
   ArrowLeft,
   Loader2,
+  Copy,
+  Check,
+  Sparkles,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader } from '../components/ui/card';
 import { Button } from '../components/ui/button';
@@ -129,6 +132,23 @@ export const AuthPage: React.FC<AuthPageProps> = ({
   // Sign In Form State
   const [signInEmail, setSignInEmail] = useState<string>('');
   const [signInPassword, setSignInPassword] = useState<string>('');
+  const [copiedAccountEmail, setCopiedAccountEmail] = useState<string | null>(null);
+
+  const fillCredentials = (email: string) => {
+    setSignInEmail(email);
+    setSignInPassword('12345678');
+    setErrorMessage(null);
+  };
+
+  const copyToClipboard = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedAccountEmail(text);
+      setTimeout(() => setCopiedAccountEmail(null), 2000);
+    } catch {
+      // Fallback if clipboard API is restricted
+    }
+  };
 
   // Two-Factor Authentication challenge state (set when the backend replies requires2FA)
   const [pendingTempToken, setPendingTempToken] = useState<string | null>(null);
@@ -549,6 +569,118 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                 <span>Sign In</span>
                 {!isLoading && <ArrowRight className="w-4 h-4 ml-2" />}
               </Button>
+
+              {/* Demo Credentials Section from README.md */}
+              <div className="mt-5 pt-4 border-t border-gray-200">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-semibold text-gray-700 flex items-center space-x-1">
+                    <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                    <span>Demo Accounts (from README)</span>
+                  </span>
+                  <span className="text-[11px] font-mono text-gray-500 bg-gray-100 px-1.5 py-0.5 rounded border border-gray-200">
+                    Password: 12345678
+                  </span>
+                </div>
+                <p className="text-[11px] text-gray-500 mb-2.5">
+                  Click any demo account to auto-fill the login form:
+                </p>
+                <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                  {[
+                    {
+                      role: 'Warehouse Admin',
+                      org: 'Lanka Logistics Parks',
+                      email: 'warehouse_admin@lankalogistics.com',
+                      badge: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+                    },
+                    {
+                      role: 'Dock Manager',
+                      org: 'Lanka Logistics Parks',
+                      email: 'dock_manager@lankalogistics.com',
+                      badge: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+                    },
+                    {
+                      role: 'Warehouse Admin',
+                      org: 'Maas Distribution',
+                      email: 'warehouse_admin@maasdistribution.com',
+                      badge: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+                    },
+                    {
+                      role: 'Dock Manager',
+                      org: 'Maas Distribution',
+                      email: 'dock_manager@maasdistribution.com',
+                      badge: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+                    },
+                    {
+                      role: 'Carrier Admin',
+                      org: 'Ceylon Freight',
+                      email: 'carrier_admin@ceylonfreight.com',
+                      badge: 'bg-blue-50 text-blue-800 border-blue-200',
+                    },
+                    {
+                      role: 'Dispatcher',
+                      org: 'Ceylon Freight',
+                      email: 'dispatcher1@ceylonfreight.com',
+                      badge: 'bg-blue-50 text-blue-800 border-blue-200',
+                    },
+                    {
+                      role: 'Dispatcher',
+                      org: 'Ceylon Freight',
+                      email: 'dispatcher2@ceylonfreight.com',
+                      badge: 'bg-blue-50 text-blue-800 border-blue-200',
+                    },
+                    {
+                      role: 'Carrier Admin',
+                      org: 'Gulf Haulage',
+                      email: 'carrier_admin@gulfhaulage.com',
+                      badge: 'bg-blue-50 text-blue-800 border-blue-200',
+                    },
+                    {
+                      role: 'Dispatcher',
+                      org: 'Gulf Haulage',
+                      email: 'dispatcher@gulfhaulage.com',
+                      badge: 'bg-blue-50 text-blue-800 border-blue-200',
+                    },
+                  ].map((account) => (
+                    <div
+                      key={account.email}
+                      className="group flex items-center justify-between p-2 rounded-md border border-gray-200 bg-gray-50/70 hover:bg-gray-100 hover:border-gray-300 transition-colors text-xs"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => fillCredentials(account.email)}
+                        className="flex-1 text-left min-w-0 pr-2 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#2F4F4F] rounded"
+                        title="Click to fill credentials"
+                      >
+                        <div className="flex items-center space-x-1.5 flex-wrap">
+                          <span className={`px-1.5 py-0.2 rounded border text-[10px] font-semibold ${account.badge}`}>
+                            {account.role}
+                          </span>
+                          <span className="text-gray-500 text-[10px] truncate max-w-[140px]">
+                            {account.org}
+                          </span>
+                        </div>
+                        <div className="font-mono text-gray-800 font-medium text-[11px] mt-0.5 truncate group-hover:text-[#2F4F4F]">
+                          {account.email}
+                        </div>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => copyToClipboard(account.email)}
+                        title="Copy email"
+                        aria-label={`Copy ${account.email}`}
+                        className="text-gray-400 hover:text-gray-700 p-1 rounded hover:bg-gray-200 focus:outline-none shrink-0"
+                      >
+                        {copiedAccountEmail === account.email ? (
+                          <Check className="w-3.5 h-3.5 text-emerald-600" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </form>
           )}
 
